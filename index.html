@@ -133,7 +133,7 @@ m=s.match(/খামার(?:ের)?\s*(আয়|খরচ)\s*([০-৯0-9.]+)
 if(m){reply(farmAdd(m[1]==='আয়'?'income':'expense',m[2],m[3])?`খামারের ${m[1]} ${bnToEn(m[2])} টাকা যোগ হয়েছে।`:'টাকার পরিমাণ ঠিকভাবে লিখুন।');return true}
 m=s.match(/দুধ\s*([০-৯0-9.]+)\s*(?:লিটার|l)?/i);
 if(m){reply(farmAdd('milk',m[1],'')?`আজকের দুধ ${bnToEn(m[1])} লিটার যোগ হয়েছে।`:'পরিমাণ ঠিকভাবে লিখুন।');return true}
-m=s.match(/^(পশু|চিকিৎসা|মাছ|পোলট্রি)\s*[:：]\s*(.+)/);
+ ch(/^(পশু|চিকিৎসা|মাছ|পোলট্রি)\s*[:：]\s*(.+)/);
 if(m){const t={'পশু':'animal','চিকিৎসা':'medical','মাছ':'fish','পোলট্রি':'poultry'}[m[1]];farmAdd(t,0,m[2]);reply(m[1]+'র রেকর্ড সংরক্ষণ করেছি।');return true}
 if(/খামার.*(হিসাব|দেখাও)/i.test(s)){const f=data.farm||[],sm=t=>f.filter(x=>x.type===t).reduce((a,x)=>a+Number(x.num||0),0);reply(`খামার: আয় ${money(sm('income'))}, খরচ ${money(sm('expense'))}, মোট দুধ ${sm('milk')} লিটার, লাভ ${money(sm('income')-sm('expense'))}।`);return true}
 return false}
@@ -152,8 +152,7 @@ function smartCommand(s,l){
   m=s.match(/^(?:একটা\s+)?(?:নতুন\s+)?কাজ\s*(?:যোগ করো|তৈরি করো|দাও|লিখে রাখো)\s*[:：]?\s*(.+)$/i)
     ||s.match(/^(?:আমাকে\s+)?(.+?)\s*(?:করতে|শেষ করতে|দিতে)\s+মনে করিয়ে দিও$/i);
   if(m){const body=m[1].trim(),ti=parseTime(body);task(taskText(body)||body,ti.label,ti.iso);reply(ti.iso?`কাজটি যোগ করেছি এবং ${ti.label} সময়ের রিমাইন্ডার সেট করেছি। পেজ খোলা রাখুন।`:'কাজটি যোগ করেছি। নির্দিষ্ট সময় বললে রিমাইন্ডারও সেট করতে পারব।');return true;}
-  m=s.match(/^(?:কাজ\s*)?(?:সম্পন্ন|শেষ|complete|done)\s*(?:করো|হয়েছে|হয়ে গেছে)?\s*[:：]?\s*(.+)$/i);
-  if(m){const q=m[1].trim().toLowerCase(),x=data.tasks.find(t=>!t.done&&t.text.toLowerCase().includes(q));if(x){x.done=true;save();reply('কাজটি সম্পন্ন হিসেবে চিহ্নিত করেছি।');}else reply('মিল থাকা অসম্পন্ন কাজটি খুঁজে পাইনি।');return true;}
+ m=s.match(/^(?:কাজ\s*)?(?:সম্পন্ন|শেষ|complete|done)\s*(?:করো|হয়েছে|হয়ে গেছে)?\s*[vm=s.matconst q=m[1].trim().toLowerCase(),x=data.tasks.find(t=>!t.done&&t.text.toLowerCase().includes(q));if(x){x.done=true;save();reply('কাজটি সম্পন্ন হিসেবে চিহ্নিত করেছি।');}else reply('মিল থাকা অসম্পন্ন কাজটি খুঁজে পাইনি।');return true;}
   m=s.match(/^(?:কাজ\s*)?(?:মুছে দাও|ডিলিট করো|বাদ দাও|delete|remove)\s*[:：]?\s*(.+)$/i);
   if(m){const q=m[1].trim().toLowerCase(),i=data.tasks.findIndex(t=>t.text.toLowerCase().includes(q));if(i>=0){data.tasks.splice(i,1);save();reply('কাজটি মুছে দিয়েছি।');}else reply('মিল থাকা কাজটি খুঁজে পাইনি।');return true;}
   m=s.match(/^(?:আজকের\s+)?(?:মোট\s+)?(আয়|আয়|ইনকাম|income|খরচ|ব্যয়|ব্যয়|expense)\s+([০-৯0-9]+(?:\.[০-৯0-9]+)?)\s*(?:টাকা|টাকায়|টাকায়|taka|tk)?(?:\s+(.+))?$/i);
