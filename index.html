@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Jarvis</title>
+<meta name="claude:search" content="A modern mobile-first personal assistant app named Jarvis with voice commands in Bangla and English, a chat console, tasks with reminders, notes and an income and expense tracker. Clean glass-style cards, gradient accents, bottom tab bar, light and dark themes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5fb;--sf:#ffffff;--sf2:#eaeefa;--tx:#0e1726;--mu:#64748b;--bd:#e0e6f2;--ac:#6366f1;--ok:#10b981;--wa:#f59e0b;--rd:#ef4444;--g:linear-gradient(135deg,#6366f1,#06b6d4);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f1c;--sf:#121a2b;--sf2:#1b2640;--tx:#e8eefc;--mu:#8b9bb8;--bd:#25314d}}
+:root[data-theme="dark"]{--bg:#0a0f1c;--sf:#121a2b;--sf2:#1b2640;--tx:#e8eefc;--mu:#8b9bb8;--bd:#25314d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Noto Sans Bengali",sans-serif;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--g);display:grid;place-items:center;color:#fff;font-size:18px}
+header h1{flex:1;margin:0;font-size:18px;font-weight:700;letter-spacing:.5px}
+header h1 small{display:block;font-size:11px;font-weight:500;color:var(--mu);letter-spacing:0}
+.chip{border:1px solid var(--bd);background:var(--sf);border-radius:20px;padding:6px 11px;font-size:12px;cursor:pointer}
+#views{flex:1;min-height:0;position:relative}
+.view{display:none;position:absolute;inset:0;overflow-y:auto;padding:6px 16px 16px;flex-direction:column;gap:12px}
+.view.on{display:flex}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:14px;box-shadow:0 4px 18px rgba(30,40,80,.06)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:10px 12px}
+.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--mu)}
+.hero{display:flex;align-items:center;gap:14px}
+#orb{width:64px;height:64px;border-radius:50%;background:var(--g);flex:none;box-shadow:0 0 0 6px rgba(99,102,241,.15)}
+#orb.listening{animation:p 1.1s infinite}#orb.thinking{animation:p .6s infinite}
+@keyframes p{50%{transform:scale(1.1);box-shadow:0 0 0 14px rgba(99,102,241,.12)}}
+#state{font-weight:600}#hint{font-size:12px;color:var(--mu)}
+#chat{flex:1;min-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.b{max-width:88%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:var(--sf);border:1px solid var(--bd);border-bottom-left-radius:5px}
+.user{align-self:flex-end;background:var(--g);color:#fff;border-bottom-right-radius:5px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;flex:none}
+#chips .chip{white-space:nowrap}
+.bar{display:flex;gap:8px;align-items:center;flex:none}
+.bar input,.inp{flex:1;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;outline:none}
+.bar input:focus,.inp:focus{border-color:var(--ac)}
+.rb{width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;flex:none;font-size:18px;background:var(--sf2)}
+.rb.go{background:var(--g);color:#fff}
+.btn{border:0;background:var(--g);color:#fff;border-radius:14px;padding:12px 16px;font-weight:600;cursor:pointer}
+.ttl{font-size:17px;font-weight:700;margin:4px 0}
+.list{display:flex;flex-direction:column;gap:8px}
+.it{display:flex;gap:10px;align-items:flex-start;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:11px 12px}
+.it .t{flex:1;overflow-wrap:anywhere}.it small{display:block;color:var(--mu);font-size:12px}
+.it.done .t{opacity:.5;text-decoration:line-through}
+.ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--ac);background:none;cursor:pointer;flex:none;color:#fff;font-size:13px;line-height:1}
+.done .ck{background:var(--ok);border-color:var(--ok)}
+.x{border:0;background:none;color:var(--rd);font-size:20px;cursor:pointer;line-height:1}
+.empty{color:var(--mu);text-align:center;padding:18px 0;font-size:13px}
+.row{display:flex;gap:8px}
+select.inp{flex:none;width:100px}
+nav{display:flex;border-top:1px solid var(--bd);background:var(--sf)}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;color:var(--mu);font-size:11px;cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:19px}
+nav button.on{color:var(--ac);font-weight:600}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:14px;font-size:13px;display:none;z-index:9;max-width:90%}
+.act{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:12px;background:var(--g);color:#fff;text-decoration:none;font-weight:600}
+nav button{font-size:10px}
+</style>
+</head>
+<body>
+<header><div class="logo">✦</div><h1>Jarvis<small id="online">অনলাইন</small></h1><button class="chip" id="langBtn">বাংলা</button><button class="chip" id="hBtn" title="হ্যান্ডস-ফ্রি">🎧</button><button class="chip" id="vBtn">🔊</button></header>
+<div id="views">
+<section class="view on" id="v-home">
+<div class="stats"><div class="stat"><b id="taskCount">0</b><span>কাজ</span></div><div class="stat"><b id="noteCount">0</b><span>নোট</span></div><div class="stat"><b id="balance">৳0</b><span>অবশিষ্ট</span></div></div>
+<div class="card hero"><div id="orb"></div><div><div id="state">Jarvis প্রস্তুত</div><div id="hint">একবার মাইকে চাপ দিন, তারপর শুধু কথা বলুন</div></div></div>
+<div id="chat" aria-live="polite"><div class="b bot">স্বাগতম! নোট, কাজ, রিমাইন্ডার, হিসাব ও AI কথোপকথনের জন্য কমান্ড দিন।</div></div>
+<div id="chips"><button class="chip" data-cmd="আজকের কাজ দেখাও">▣ কাজ</button><button class="chip" data-cmd="আমার নোট দেখাও">▤ নোট</button><button class="chip" data-cmd="আজকের হিসাব দেখাও">৳ হিসাব</button><button class="chip" data-cmd="আজকের তারিখ ও সময় বলো">◷ সময়</button><button class="chip" data-cmd="সাহায্য">? সাহায্য</button></div>
+<div class="bar"><button class="rb" id="mic" aria-label="ভয়েস">🎙</button><input id="command" placeholder="লিখুন বা কীবোর্ডের 🎙 চাপুন..." autocomplete="off"><button class="rb go" id="send" aria-label="পাঠান">➤</button></div>
+</section>
+<section class="view" id="v-tasks"><div class="ttl">কাজ ও রিমাইন্ডার</div><div class="row"><input class="inp" id="taskIn" placeholder="যেমন: কাল সকাল ৮টায় পানি দেওয়া"><button class="btn" id="addTask">যোগ</button></div><div class="list" id="tasks"></div></section>
+<section class="view" id="v-notes"><div class="ttl">নোট</div><div class="row"><input class="inp" id="noteIn" placeholder="নতুন নোট লিখুন"><button class="btn" id="addNote">যোগ</button></div><div class="list" id="notes"></div></section>
+<section class="view" id="v-money"><div class="ttl">আয়-ব্যয়</div><div class="row"><input class="inp" id="amount" type="number" min="0" placeholder="টাকা"><select class="inp" id="kind"><option value="expense">খরচ</option><option value="income">আয়</option></select></div><div class="row"><input class="inp" id="memo" placeholder="বিবরণ (যেমন: খাবার)"><button class="btn" id="addMoney">যোগ</button></div><div class="list" id="tx"></div></section>
+<section class="view" id="v-farm"><div class="ttl">Nova Agro খামার</div><div class="stats"><div class="stat"><b id="fInc">৳0</b><span>আয়</span></div><div class="stat"><b id="fExp">৳0</b><span>খরচ</span></div><div class="stat"><b id="fMilk">0L</b><span>দুধ</span></div></div><div class="row"><select class="inp" id="fType" style="width:130px"><option value="income">আয়</option><option value="expense">খরচ</option><option value="milk">দুধ (লিটার)</option><option value="animal">পশু তথ্য</option><option value="medical">চিকিৎসা</option><option value="fish">মাছ</option><option value="poultry">পোলট্রি</option></select><input class="inp" id="fNum" type="number" min="0" placeholder="পরিমাণ"></div><div class="row"><input class="inp" id="fText" placeholder="বিবরণ"><button class="btn" id="addFarm">যোগ</button></div><div class="list" id="farm"></div></section>
+</div>
+<nav id="nav"><button class="on" data-tab="home"><i>✦</i>হোম</button><button data-tab="tasks"><i>✓</i>কাজ</button><button data-tab="notes"><i>▤</i>নোট</button><button data-tab="money"><i>৳</i>হিসাব</button><button data-tab="farm"><i>🌾</i>খামার</button></nav>
+<div id="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),key='jarvis_web_v2';
+let data={tasks:[],notes:[],tx:[],farm:[],contacts:[]},lang='bn-BD',voice=true,hands=true,convo=false,speaking=false,pending=false;
+try{data={...data,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}render()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'৳'+Number(n||0).toLocaleString('en-US');
+const bnToEn=s=>String(s||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+function say(s){pending=false;if(!voice||!('speechSynthesis'in window)){setTimeout(again,500);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=lang;u.onend=u.onerror=()=>{speaking=false;setTimeout(again,400)};speaking=true;const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}
+function status(s,c=''){$('state').textContent=s;$('orb').className=c}
+function addChat(s,w='bot'){const d=document.createElement('div');d.className='b '+w;d.textContent=s;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
+function render(){
+$('taskCount').textContent=data.tasks.filter(x=>!x.done).length;$('noteCount').textContent=data.notes.length;
+const net=data.tx.reduce((a,x)=>a+(x.kind==='income'?1:-1)*Number(x.amount),0);$('balance').textContent=money(net);
+$('tasks').innerHTML=data.tasks.length?data.tasks.slice().reverse().map(x=>`<div class="it ${x.done?'done':''}"><button class="ck" data-done="${x.id}">${x.done?'✓':''}</button><div class="t">${esc(x.text)}<small>${x.when?esc(x.when):'সময় নির্ধারিত নয়'}</small></div><button class="x" data-del-task="${x.id}">×</button></div>`).join(''):'<div class="empty">এখনো কোনো কাজ নেই</div>';
+$('notes').innerHTML=data.notes.length?data.notes.slice().reverse().map(x=>`<div class="it"><div class="t">${esc(x.text)}<small>${new Date(x.at).toLocaleString()}</small></div><button class="x" data-del-note="${x.id}">×</button></div>`).join(''):'<div class="empty">এখনো কোনো নোট নেই</div>';
+$('tx').innerHTML=data.tx.length?data.tx.slice().reverse().slice(0,20).map(x=>`<div class="it"><div class="t">${esc(x.memo||'লেনদেন')}<small>${x.kind==='income'?'আয়':'খরচ'}</small></div><b style="color:var(${x.kind==='income'?'--ok':'--wa'})">${x.kind==='income'?'+':'−'}${money(x.amount)}</b></div>`).join(''):'<div class="empty">এখনো কোনো লেনদেন নেই</div>';
+renderFarm();
+}
+const timers={};
+function scheduleReminder(x){if(!x.whenISO)return;const t=Date.parse(x.whenISO);if(!Number.isFinite(t)||t<=Date.now()||t-Date.now()>2147480000)return;if(timers[x.id])clearTimeout(timers[x.id]);timers[x.id]=setTimeout(()=>{if(x.done)return;toast('রিমাইন্ডার: '+x.text);say('Reminder: '+x.text);try{if('Notification'in window&&Notification.permission==='granted')new Notification('Jarvis',{body:x.text})}catch(e){}},t-Date.now())}
+function task(text,label='',iso=''){const x={id:Date.now()+Math.random(),text:text.trim(),when:label,whenISO:iso,done:false};data.tasks.push(x);save();if(iso){try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}scheduleReminder(x)}return x}
+function note(text){data.notes.push({id:Date.now()+Math.random(),text:text.trim(),at:new Date().toISOString()});save()}
+function tx(amount,kind,memo){amount=Number(bnToEn(amount));if(!(amount>0))return false;data.tx.push({id:Date.now()+Math.random(),amount,kind,memo:(memo||'').trim()||'সাধারণ',at:new Date().toISOString()});save();return true}
+function parseTime(text){
+const s=bnToEn(text).toLowerCase(),now=new Date(),tg=new Date(now);let found=false,parts=[];
+if(/আগামীকাল|কাল\b|tomorrow/i.test(s)){tg.setDate(tg.getDate()+1);parts.push('আগামীকাল');found=true}
+else if(/পরশু/i.test(s)){tg.setDate(tg.getDate()+2);parts.push('পরশু');found=true}
+else if(/আজ\b|today/i.test(s)){parts.push('আজ');found=true}
+const m=s.match(/(?:সকাল|দুপুর|বিকেল|সন্ধ্যা|রাত|morning|afternoon|evening|night)?\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:টা|টার|টায়|ta|o'?clock)/i);
+if(m){let h=parseInt(m[1],10),mi=m[2]?parseInt(m[2],10):0;
+if(/দুপুর|afternoon|বিকেল|সন্ধ্যা|evening/i.test(s)&&h<12)h+=12;
+else if(/রাত|night/i.test(s)){if(h<6)h+=12;else if(h===12)h=0}
+if(h>=0&&h<=23&&mi<60){tg.setHours(h,mi,0,0);parts.push(((m[0].match(/(সকাল|দুপুর|বিকেল|সন্ধ্যা|রাত)/i)||[''])[0]+' '+h+(mi?':'+String(mi).padStart(2,'0'):'')+'টা').trim());found=true}}
+if(found&&tg<=now){tg.setDate(tg.getDate()+1);if(!parts.some(p=>/আগামীকাল|পরশু/i.test(p)))parts.unshift('আগামীকাল')}
+return found?{label:parts.join(' ').trim(),iso:tg.toISOString()}:{label:'',iso:''}
+}
+const TRG=/(?:কাজ যোগ করো|কাজ তৈরি করো|কাজ যোগ|মনে করিয়ে দিও|মনে করিয়ে দাও|মনে করাও|রিমাইন্ডার দাও|রিমাইন্ডার|add task|remind me|reminder)\s*[:：]?\s*/i;
+const taskText=r=>r.replace(TRG,'').trim();
+function reply(s){addChat(s);status('উত্তর প্রস্তুত');say(s)}
+let sample=null,hist=[];(async()=>{try{sample=await claude.use("sample")}catch(e){}})();
+const SYS=`তুমি Jarvis, বাংলা ও ইংরেজিতে দক্ষ, বহুমুখী ব্যক্তিগত AI সহকারী।
+নির্দেশনা:
+১) ব্যবহারকারীর ভাষা, উপভাষা, বানানভুল, কথ্য রূপ, অসম্পূর্ণ বাক্য এবং ভয়েস-টু-টেক্সটের ভুল বুঝে অভিপ্রায় ধরার চেষ্টা করো। বাংলা, ইংরেজি এবং বাংলা-ইংরেজি মিশ্র ভাষা বুঝবে।
+২) প্রশ্নের সরাসরি, সঠিক ও প্রাসঙ্গিক উত্তর দাও। প্রয়োজন হলে ধাপে ধাপে বোঝাও; জটিল বিষয়ে অযথা ছোট কোরো না।
+৩) ব্যবহারকারীর দেওয়া তথ্য ও Jarvis-এর সংরক্ষিত তথ্য আলাদা করে বিবেচনা করো। তথ্য জানা না থাকলে বানিয়ে বলবে না; পরিষ্কার করে বলবে বা একটি নির্দিষ্ট প্রশ্ন করবে।
+৪) কোনো কাজ, কল, মেসেজ, টাকা লেনদেন, ফাইল পরিবর্তন বা বাইরের অ্যাকশন সত্যিই সম্পন্ন না হলে সম্পন্ন হয়েছে বলে দাবি করবে না। এই অ্যাপের যেসব কাজ বাস্তবে করা যায় না, সেগুলোর সীমাবদ্ধতা স্পষ্ট করবে।
+৫) সময়-সংবেদনশীল তথ্যের ক্ষেত্রে বর্তমান তথ্য যাচাইয়ের সুযোগ থাকলে ব্যবহার করবে; যাচাই না করলে অনিশ্চয়তা জানাবে।
+৬) ব্যবহারকারী যদি শুধু কথা বলতে চান, স্বাভাবিকভাবে কথোপকথন চালাও। অপ্রয়োজনীয়ভাবে প্রতিটি বাক্যকে কমান্ড ধরে নিও না।
+৭) সাধারণ উত্তরে ২-৫টি বাক্য ব্যবহার করো; প্রয়োজনীয় ব্যাখ্যা চাইলে বিস্তারিত দাও। ভয়েসে পড়ার উপযোগী স্বাভাবিক ভাষা ব্যবহার করো।
+৮) ব্যক্তিগত, সংবেদনশীল বা ঝুঁকিপূর্ণ বিষয়ে সতর্ক, সম্মানজনক ও নিরাপদ উত্তর দাও।`;
+const ctx=()=>{const p=data.tasks.filter(x=>!x.done).map(x=>x.text+(x.when?' ('+x.when+')':'')).join('; ')||'নেই';const n=data.notes.slice(-8).map(x=>x.text).join('; ')||'নেই';const net=data.tx.reduce((a,x)=>a+(x.kind==='income'?1:-1)*Number(x.amount),0);return "\n\nব্যবহারকারীর ডেটা (দরকার হলে ব্যবহার করো): অসম্পন্ন কাজ: "+p+". নোট: "+n+". অবশিষ্ট টাকা: "+net+". এখনকার তারিখ-সময়: "+new Date().toLocaleString()+". সাম্প্রতিক তথ্য দরকার হলে ওয়েব সার্চ করো।"};
+async function askAI(q){
+const d=document.createElement('div');d.className='b bot';d.textContent='AI-এর উত্তর তৈরি হচ্ছে...';$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;
+const messages=hist.concat([{role:'user',content:q}]).slice(-12);
+try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:SYS+ctx(),messages})});
+  const payload=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(payload.error||'সার্ভার সংযোগে সমস্যা');
+  const a=String(payload.reply||'').trim();
+  if(!a)throw new Error('AI থেকে খালি উত্তর এসেছে');
+  d.textContent=a;
+  hist=messages.concat([{role:'assistant',content:a}]).slice(-12);
+  status('উত্তর প্রস্তুত');say(a);
+}catch(e){
+  d.textContent='AI সংযোগ হয়নি: '+(e.message||'সার্ভার চালু আছে কি না পরীক্ষা করুন।');
+  status('Jarvis প্রস্তুত');pending=false;setTimeout(again,500);
+}
+}
+const FT={income:'আয়',expense:'খরচ',milk:'দুধ',animal:'পশু',medical:'চিকিৎসা',fish:'মাছ',poultry:'পোলট্রি'};
+function renderFarm(){const f=data.farm||[];const sum=t=>f.filter(x=>x.type===t).reduce((a,x)=>a+Number(x.num||0),0);$('fInc').textContent=money(sum('income'));$('fExp').textContent=money(sum('expense'));$('fMilk').textContent=sum('milk')+'L';$('farm').innerHTML=f.length?f.slice().reverse().slice(0,30).map(x=>`<div class="it"><div class="t">${esc(x.text||FT[x.type])}<small>${FT[x.type]} · ${new Date(x.at).toLocaleDateString()}</small></div>${x.num?'<b>'+(x.type==='milk'?x.num+'L':(x.type==='income'||x.type==='expense'?money(x.num):x.num))+'</b>':''}<button class="x" data-del-farm="${x.id}">×</button></div>`).join(''):'<div class="empty">এখনো কোনো খামারের রেকর্ড নেই</div>'}
+function farmAdd(type,num,text){num=Number(bnToEn(num))||0;if(['income','expense','milk'].includes(type)&&!(num>0))return false;(data.farm=data.farm||[]).push({id:Date.now()+Math.random(),type,num,text:(text||'').trim(),at:new Date().toISOString()});save();return true}
+function act(label,href,msg){addChat(msg);status('নিশ্চিত করুন');const d=document.createElement('div');d.className='b bot';const a=document.createElement('a');a.className='act';a.href=href;a.target='_blank';a.rel='noopener';a.textContent=label;d.appendChild(a);$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;say(msg)}
+const findC=n=>{n=n.trim().split(/\s+/).pop();return n?(data.contacts||[]).find(c=>c.name===n||c.name.includes(n)||n.includes(c.name)):null};
+const intl=n=>n[0]==='+'?n.slice(1):n[0]==='0'?'88'+n:n;
+function special(s,l){let m;const bad=/নোট|কাজ|খরচ|আয়|রিমাইন্ডার|মনে/i.test(s);
+m=s.match(/(?:কন্টাক্ট|পরিচিত|contact)\s*(?:যোগ করো|যোগ|add)?\s*[:：]?\s*(\S+)\s+(\+?[০-৯0-9][০-৯0-9\s-]{7,})/i);
+if(m){const num=bnToEn(m[2]).replace(/[\s-]/g,'');(data.contacts=data.contacts||[]).push({name:m[1],num});save();reply(`${m[1]} নামে নম্বরটি সংরক্ষণ করেছি।`);return true}
+const NC='এই নামে কোনো কন্টাক্ট নেই। আগে লিখুন: “কন্টাক্ট যোগ করো: মা ০১৭১২৩৪৫৬৭৮”।';
+m=bad?null:s.match(/(.+?)\s*(?:কে)?\s*(হোয়াটসঅ্যাপ|whatsapp|এসএমএস|sms|মেসেজ)\s*(?:করো|পাঠাও)?\s*[:：]?\s*(.*)/i);
+if(m&&!/খোলো|খুলো|open/i.test(s)){const c=findC(m[1]);if(!c){reply(NC);return true}const wa=/হোয়াটসঅ্যাপ|whatsapp/i.test(m[2]),body=m[3]||'';act(wa?'💬 WhatsApp-এ পাঠান':'✉️ SMS পাঠান',wa?'https://wa.me/'+intl(c.num)+'?text='+encodeURIComponent(body):'sms:'+c.num+'?body='+encodeURIComponent(body),`${c.name}-কে মেসেজ তৈরি। পাঠাতে নিচের বাটনে চাপ দিন।`);return true}
+m=bad?null:(s.match(/(.+?)\s*(?:কে)?\s*(?:ফোন|কল)\s*(?:করো|দাও)/i)||s.match(/call\s+(.+)/i));
+if(m){const c=findC(m[1]);if(!c){reply(NC);return true}act('📞 '+c.name+'-কে কল করুন','tel:'+c.num,`${c.name}-কে কল করতে নিচের বাটনে চাপ দিন।`);return true}
+if(/(খোলো|খুলো|open)/i.test(l)){const A=[[/youtube|ইউটিউব/i,'https://m.youtube.com','YouTube'],[/chrome|ক্রোম|google|গুগল/i,'https://www.google.com','Google'],[/whatsapp|হোয়াটসঅ্যাপ/i,'https://wa.me/','WhatsApp'],[/map|ম্যাপ/i,'https://maps.google.com','Maps']].find(a=>a[0].test(s));if(A){act('↗ '+A[2]+' খুলুন',A[1],A[2]+' খুলতে নিচের বাটনে চাপ দিন।');return true}}
+m=s.match(/খামার(?:ের)?\s*(আয়|খরচ)\s*([০-৯0-9.]+)\s*(?:টাকা)?\s*(.*)/i);
+if(m){reply(farmAdd(m[1]==='আয়'?'income':'expense',m[2],m[3])?`খামারের ${m[1]} ${bnToEn(m[2])} টাকা যোগ হয়েছে।`:'টাকার পরিমাণ ঠিকভাবে লিখুন।');return true}
+m=s.match(/দুধ\s*([০-৯0-9.]+)\s*(?:লিটার|l)?/i);
+if(m){reply(farmAdd('milk',m[1],'')?`আজকের দুধ ${bnToEn(m[1])} লিটার যোগ হয়েছে।`:'পরিমাণ ঠিকভাবে লিখুন।');return true}
+m=s.match(/^(পশু|চিকিৎসা|মাছ|পোলট্রি)\s*[:：]\s*(.+)/);
+if(m){const t={'পশু':'animal','চিকিৎসা':'medical','মাছ':'fish','পোলট্রি':'poultry'}[m[1]];farmAdd(t,0,m[2]);reply(m[1]+'র রেকর্ড সংরক্ষণ করেছি।');return true}
+if(/খামার.*(হিসাব|দেখাও)/i.test(s)){const f=data.farm||[],sm=t=>f.filter(x=>x.type===t).reduce((a,x)=>a+Number(x.num||0),0);reply(`খামার: আয় ${money(sm('income'))}, খরচ ${money(sm('expense'))}, মোট দুধ ${sm('milk')} লিটার, লাভ ${money(sm('income')-sm('expense'))}।`);return true}
+return false}
+function smartCommand(s,l){
+  // Conversational variants for common local actions. Only act when intent is explicit.
+  let m;
+  if(/^(?:আমার\s+)?(?:সব\s+)?কাজ(?:গুলো)?\s*(?:দেখাও|দেখতে চাই|কি আছে|লিস্ট দাও|তালিকা দাও)$|^(?:show|list)\s+(?:my\s+)?tasks?$/i.test(l)){
+    const p=data.tasks.filter(x=>!x.done);reply(p.length?'আপনার অসম্পন্ন কাজ:\n'+p.map((x,i)=>`${i+1}. ${x.text}${x.when?' ('+x.when+')':''}`).join('\n'):'এখন কোনো অসম্পন্ন কাজ নেই।');return true;
+  }
+  if(/^(?:আমার\s+)?(?:সব\s+)?নোট(?:গুলো)?\s*(?:দেখাও|দেখতে চাই|কি আছে|লিস্ট দাও|তালিকা দাও)$|^(?:show|list)\s+(?:my\s+)?notes?$/i.test(l)){
+    reply(data.notes.length?'আপনার নোট:\n'+data.notes.slice().reverse().slice(0,12).map((x,i)=>`${i+1}. ${x.text}`).join('\n'):'কোনো নোট সংরক্ষিত নেই।');return true;
+  }
+  m=s.match(/^(?:একটা\s+)?(?:নতুন\s+)?নোট\s*(?:লিখে রাখো|লিখে নাও|সেভ করো|সংরক্ষণ করো|যোগ করো|তৈরি করো)\s*[:：]?\s*(.+)$/i)
+    ||s.match(/^(?:মনে রাখো|এটা মনে রেখো|লিখে রাখো)\s*[:：]?\s*(.+)$/i);
+  if(m){note(m[1]);reply('নোটটি সংরক্ষণ করেছি।');return true;}
+  m=s.match(/^(?:একটা\s+)?(?:নতুন\s+)?কাজ\s*(?:যোগ করো|তৈরি করো|দাও|লিখে রাখো)\s*[:：]?\s*(.+)$/i)
+    ||s.match(/^(?:আমাকে\s+)?(.+?)\s*(?:করতে|শেষ করতে|দিতে)\s+মনে করিয়ে দিও$/i);
+  if(m){const body=m[1].trim(),ti=parseTime(body);task(taskText(body)||body,ti.label,ti.iso);reply(ti.iso?`কাজটি যোগ করেছি এবং ${ti.label} সময়ের রিমাইন্ডার সেট করেছি। পেজ খোলা রাখুন।`:'কাজটি যোগ করেছি। নির্দিষ্ট সময় বললে রিমাইন্ডারও সেট করতে পারব।');return true;}
+  m=s.match(/^(?:কাজ\s*)?(?:সম্পন্ন|শেষ|complete|done)\s*(?:করো|হয়েছে|হয়ে গেছে)?\s*[:：]?\s*(.+)$/i);
+  if(m){const q=m[1].trim().toLowerCase(),x=data.tasks.find(t=>!t.done&&t.text.toLowerCase().includes(q));if(x){x.done=true;save();reply('কাজটি সম্পন্ন হিসেবে চিহ্নিত করেছি।');}else reply('মিল থাকা অসম্পন্ন কাজটি খুঁজে পাইনি।');return true;}
+  m=s.match(/^(?:কাজ\s*)?(?:মুছে দাও|ডিলিট করো|বাদ দাও|delete|remove)\s*[:：]?\s*(.+)$/i);
+  if(m){const q=m[1].trim().toLowerCase(),i=data.tasks.findIndex(t=>t.text.toLowerCase().includes(q));if(i>=0){data.tasks.splice(i,1);save();reply('কাজটি মুছে দিয়েছি।');}else reply('মিল থাকা কাজটি খুঁজে পাইনি।');return true;}
+  m=s.match(/^(?:আজকের\s+)?(?:মোট\s+)?(আয়|আয়|ইনকাম|income|খরচ|ব্যয়|ব্যয়|expense)\s+([০-৯0-9]+(?:\.[০-৯0-9]+)?)\s*(?:টাকা|টাকায়|টাকায়|taka|tk)?(?:\s+(.+))?$/i);
+  if(m){const k=/আয়|আয়|ইনকাম|income/i.test(m[1])?'income':'expense';reply(tx(m[2],k,m[3]||'')?`${bnToEn(m[2])} টাকা ${k==='income'?'আয়':'খরচ'} হিসেবে যোগ করেছি।`:'টাকার পরিমাণটি যাচাই করুন।');return true;}
+  if(/^(?:হ্যালো|হাই|হেই|আসসালামু আলাইকুম|সালাম|hello|hey|hi)[!. ]*$/i.test(l)){reply(/আসসালামু/i.test(s)?'ওয়ালাইকুম আসসালাম। কীভাবে সাহায্য করতে পারি?':'হ্যালো! কীভাবে সাহায্য করতে পারি?');return true;}
+  return false;
+}
+function run(raw){pending=!!raw.trim();
+const s=raw.trim();if(!s)return;addChat(s,'user');status('বিশ্লেষণ করছি...','thinking');const l=bnToEn(s).toLowerCase();let m;if(special(s,l))return;if(smartCommand(s,l))return;
+m=s.match(/(?:নোট করো|নোট লেখো|নোট যোগ করো|save note|add note)\s*[:：]?\s*(.+)/i);
+if(m){note(m[1]);reply('নোটটি সংরক্ষণ করেছি।');return}
+if(TRG.test(s)){const ti=parseTime(s);task(taskText(s)||s,ti.label,ti.iso);reply(ti.iso?`কাজটি যোগ করেছি, ${ti.label} রিমাইন্ডার সেট হয়েছে। পেজটি খোলা রাখুন।`:'কাজটি যোগ করেছি। সময় দিতে লিখুন “আগামীকাল সকাল ৮টায় …”।');return}
+m=s.match(/(আয়|খরচ|income|expense)\s*([০-৯0-9]+(?:\.[০-৯0-9]+)?)\s*(?:টাকা|টাকার|taka|tk)?\s*(.*)/i);
+let kindW,amt,memo;
+if(m){kindW=m[1];amt=m[2];memo=m[3]}else{const z=s.match(/([০-৯0-9]+(?:\.[০-৯0-9]+)?)\s*(?:টাকা|টাকার|taka|tk)?\s*(?:এর)?\s*(আয়|খরচ|income|expense)\s*(.*)/i);if(z){amt=z[1];kindW=z[2];memo=z[3]}}
+if(amt){const k=/আয়|income/i.test(kindW)?'income':'expense';reply(tx(amt,k,memo)?`হিসাব যোগ হয়েছে: ${bnToEn(amt)} টাকা (${k==='income'?'আয়':'খরচ'})।`:'টাকার পরিমাণ ঠিকভাবে লিখুন।');return}
+if(/কাজ.*(দেখাও|তালিকা)|show tasks|my tasks|আজকের কাজ/i.test(l)){const p=data.tasks.filter(x=>!x.done);reply(p.length?'আপনার কাজ:\n'+p.map((x,i)=>`${i+1}. ${x.text}${x.when?' ('+x.when+')':''}`).join('\n'):'আপনার কোনো অসম্পন্ন কাজ নেই।');return}
+if(/নোট.*(দেখাও|তালিকা)|show notes|my notes/i.test(l)){reply(data.notes.length?'আপনার নোট:\n'+data.notes.slice().reverse().slice(0,8).map((x,i)=>`${i+1}. ${x.text}`).join('\n'):'কোনো নোট সংরক্ষিত নেই।');return}
+if(/হিসাব|আয়.*ব্যয়|balance|finance/i.test(l)){const inc=data.tx.filter(x=>x.kind==='income').reduce((a,x)=>a+ +x.amount,0),out=data.tx.filter(x=>x.kind==='expense').reduce((a,x)=>a+ +x.amount,0);reply(`মোট আয় ${money(inc)}, মোট খরচ ${money(out)}, অবশিষ্ট ${money(inc-out)}।`);return}
+if(/তারিখ|সময়|time|date/i.test(l)){reply('এখন '+new Date().toLocaleString(lang==='bn-BD'?'bn-BD':'en-US',{dateStyle:'full',timeStyle:'short'})+'।');return}
+if(/help|সাহায্য|কমান্ড/i.test(l)){reply('কমান্ড:\n• নোট করো: কাল বাজারে যাব\n• কাজ যোগ করো: প্রজেক্ট শেষ করা\n• আগামীকাল সকাল ৮টায় পানি দেওয়ার কথা মনে করাও\n• খরচ ৫০০ টাকা খাবার\n• আয় ২০০০ টাকা\n• কাজ দেখাও / নোট দেখাও / হিসাব দেখাও\n• কন্টাক্ট যোগ করো: মা ০১৭১২৩৪৫৬৭৮\n• মাকে ফোন করো / মাকে মেসেজ করো: আসছি\n• YouTube খোলো\n• খামার খরচ ৫০০ খাবার / দুধ ১০ লিটার / পশু: গাভীর টিকা');return}
+if(/hello|হ্যালো|হাই|সালাম|\bhi\b/i.test(l)){reply('হ্যালো! আমি Jarvis। কীভাবে সাহায্য করতে পারি?');return}
+askAI(s)
+}
+$('send').onclick=()=>{const v=$('command').value;$('command').value='';run(v)};
+$('command').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>run(b.dataset.cmd));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.tab))});
+$('addTask').onclick=()=>{const v=$('taskIn').value.trim();if(!v)return;const ti=parseTime(v);task(taskText(v)||v,ti.label,ti.iso);$('taskIn').value='';toast(ti.iso?'কাজ ও রিমাইন্ডার যোগ হয়েছে':'কাজ যোগ হয়েছে')};
+$('addNote').onclick=()=>{const v=$('noteIn').value.trim();if(!v)return;note(v);$('noteIn').value='';toast('নোট সংরক্ষিত')};
+$('addFarm').onclick=()=>{if(farmAdd($('fType').value,$('fNum').value,$('fText').value)){$('fNum').value='';$('fText').value='';toast('রেকর্ড সংরক্ষিত')}else toast('সঠিক পরিমাণ লিখুন')};
+$('hBtn').style.background='var(--ac)';
+$('hBtn').onclick=()=>{hands=!hands;$('hBtn').style.background=hands?'var(--ac)':'';toast(hands?'হ্যান্ডস-ফ্রি চালু: Jarvis বলা শেষ হলে আবার শুনবে':'হ্যান্ডস-ফ্রি বন্ধ')};
+$('addMoney').onclick=()=>{if(tx($('amount').value,$('kind').value,$('memo').value)){$('amount').value='';$('memo').value='';toast('হিসাব সংরক্ষিত')}else toast('সঠিক টাকার পরিমাণ লিখুন')};
+['taskIn','noteIn'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter')$(id==='taskIn'?'addTask':'addNote').click()});
+document.addEventListener('click',e=>{const t=e.target;
+if(t.dataset.done){const x=data.tasks.find(x=>String(x.id)===t.dataset.done);if(x){x.done=!x.done;save()}}
+if(t.dataset.delTask){data.tasks=data.tasks.filter(x=>String(x.id)!==t.dataset.delTask);clearTimeout(timers[t.dataset.delTask]);save()}
+if(t.dataset.delNote){data.notes=data.notes.filter(x=>String(x.id)!==t.dataset.delNote);save()}
+if(t.dataset.delFarm){data.farm=data.farm.filter(x=>String(x.id)!==t.dataset.delFarm);save()}});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false;
+if(SR){rec=new SR();rec.interimResults=true;rec.lang=lang;
+rec.onstart=()=>{listening=true;status('শুনছি...','listening');$('hint').textContent='এখন কথা বলুন'};
+rec.onresult=e=>{let f='';for(let i=e.resultIndex;i<e.results.length;i++)f+=e.results[i][0].transcript;$('command').value=f;if(e.results[e.results.length-1].isFinal){$('command').value='';run(f)}};
+rec.onerror=e=>{status('ভয়েস সমস্যা');if(e.error==='not-allowed'||e.error==='service-not-allowed'){convo=false;showMicHelp('Chrome-এর Microphone permission Allow করুন; তারপর পেজটি রিফ্রেশ করুন।')}else toast('মাইক সমস্যা: '+e.error)};
+rec.onend=()=>{listening=false;setTimeout(again,500);if($('orb').className==='listening')status('Jarvis প্রস্তুত');$('orb').className='';$('hint').textContent='মাইকে চাপ দিয়ে কথা বলুন বা লিখুন'}}
+function again(){if(hands&&convo&&!listening&&!speaking&&!pending)$('mic').click()}
+function noVoice(){$('hint').textContent='এখানে মাইক বন্ধ। কীবোর্ডের 🎙 চাপুন, বা লিংকটা Chrome-এ খুলুন';toast('মাইক সাপোর্ট নেই — কীবোর্ডের 🎙 ব্যবহার করুন');$('command').focus()}
+let dict=null,dtext='';
+(async()=>{try{dict=await claude.use("dictation");if(dict){dict.onPartial(({text})=>{$('command').value=dtext+text});dict.onFinal(({text})=>{dtext+=text+' ';$('command').value=dtext});dict.onState(({state})=>{if(state==='listening'){listening=true;status('শুনছি...','listening')}else if(listening&&state==='idle'){listening=false;$('orb').className='';const v=dtext.trim();dtext='';$('command').value='';status('Jarvis প্রস্তুত');if(v)run(v);else setTimeout(again,500)}})}}catch(e){}})();
+async function checkMicPermission(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    throw new Error('secure-context');
+  }
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  stream.getTracks().forEach(track=>track.stop());
+}
+function showMicHelp(message){
+  convo=false;listening=false;status('মাইক্রোফোন অনুমতি প্রয়োজন');
+  $('hint').textContent='Chrome-এর Microphone permission Allow করুন';
+  toast(message||'Chrome Settings → Site settings → Microphone → Allow করুন');
+}
+$('mic').onclick=async()=>{
+  if(speaking&&window.speechSynthesis){speechSynthesis.cancel();speaking=false}
+  if(listening){
+    convo=false;
+    try{if(dict)dict.stop();else if(rec)rec.stop()}catch(e){}
+    return;
+  }
+  if(!dict&&!rec){noVoice();return}
+  $('hint').textContent='মাইক্রোফোনের অনুমতি যাচাই হচ্ছে…';
+  try{
+    await checkMicPermission();
+  }catch(e){
+    const name=e&&e.name||'';
+    if(name==='NotAllowedError'||name==='PermissionDeniedError'){
+      showMicHelp('মাইক্রোফোন Block করা আছে। Chrome-এর Site settings থেকে Microphone Allow করুন।');
+    }else if(name==='NotFoundError'||name==='DevicesNotFoundError'){
+      showMicHelp('ফোনে কোনো মাইক্রোফোন পাওয়া যায়নি।');
+    }else if(name==='secure-context'){
+      showMicHelp('লোকাল HTML ফাইলে মাইক সীমাবদ্ধ হতে পারে। HTTPS ওয়েব ঠিকানায় খুলে অনুমতি দিন।');
+    }else{
+      showMicHelp('মাইক্রোফোন চালু হয়নি: '+(e&&e.message||'অনুমতি বা ব্রাউজার সেটিংস পরীক্ষা করুন'));
+    }
+    return;
+  }
+  convo=true;
+  if(dict){
+    dtext='';
+    try{
+      const result=dict.start();
+      if(result&&typeof result.catch==='function')result.catch(e=>{
+        const code=e&&e.code||'';
+        if(code==='not_granted'||code==='not-allowed')showMicHelp('Dictation সার্ভিস মাইক্রোফোন অনুমতি পায়নি। Chrome permission পরীক্ষা করুন।');
+        else showMicHelp('ভয়েস সার্ভিস চালু হয়নি। আবার চেষ্টা করুন।');
+      });
+    }catch(e){showMicHelp('ভয়েস সার্ভিস চালু হয়নি। আবার চেষ্টা করুন.');}
+    return;
+  }
+  try{rec.lang=lang;rec.start();}
+  catch(e){showMicHelp('Speech Recognition চালু হয়নি: '+(e&&e.message||'আবার চেষ্টা করুন'));}
+};
+$('langBtn').onclick=()=>{lang=lang==='bn-BD'?'en-US':'bn-BD';$('langBtn').textContent=lang==='bn-BD'?'বাংলা':'English'};
+$('vBtn').onclick=()=>{voice=!voice;$('vBtn').textContent=voice?'🔊':'🔇';if(!voice&&window.speechSynthesis)speechSynthesis.cancel()};
+const on=()=>$('online').textContent=navigator.onLine?'অনলাইন':'অফলাইন';on();addEventListener('online',on);addEventListener('offline',on);
+data.tasks.forEach(t=>{if(!t.done&&t.whenISO)scheduleReminder(t)});render();
+})();
+</script>
+</body>
+</html>
