@@ -115,44 +115,7 @@ const m=s.match(/(?:সকাল|দুপুর|বিকেল|সন্ধ্
 if(m){let h=parseInt(m[1],10),mi=m[2]?parseInt(m[2],10):0;
 if(/দুপুর|afternoon|বিকেল|সন্ধ্যা|evening/i.test(s)&&h<12)h+=12;
 else if(/রাত|night/i.test(s)){if(h<6)h+=12;else if(h===12)h=0}
-if(h>=0&&h<=23&&mi<60){tg.setHours(h,mi,0,0);parts.push(((m[0].match(/(সকাল|দুপুর|বিকেল|সন্ধ্যা|রাত)/i)||[''])[0]+' '+h+(mi?':'+String(mi).padStart(2,'0'):'')+'টা').trim());found=true}}
-if(found&&tg<=now){tg.setDate(tg.getDate()+1);if(!parts.some(p=>/আগামীকাল|পরশু/i.test(p)))parts.unshift('আগামীকাল')}
-return found?{label:parts.join(' ').trim(),iso:tg.toISOString()}:{label:'',iso:''}
-}
-const TRG=/(?:কাজ যোগ করো|কাজ তৈরি করো|কাজ যোগ|মনে করিয়ে দিও|মনে করিয়ে দাও|মনে করাও|রিমাইন্ডার দাও|রিমাইন্ডার|add task|remind me|reminder)\s*[:：]?\s*/i;
-const taskText=r=>r.replace(TRG,'').trim();
-function reply(s){addChat(s);status('উত্তর প্রস্তুত');say(s)}
-let sample=null,hist=[];(async()=>{try{sample=await claude.use("sample")}catch(e){}})();
-const SYS=`তুমি Jarvis, বাংলা ও ইংরেজিতে দক্ষ, বহুমুখী ব্যক্তিগত AI সহকারী।
-নির্দেশনা:
-১) ব্যবহারকারীর ভাষা, উপভাষা, বানানভুল, কথ্য রূপ, অসম্পূর্ণ বাক্য এবং ভয়েস-টু-টেক্সটের ভুল বুঝে অভিপ্রায় ধরার চেষ্টা করো। বাংলা, ইংরেজি এবং বাংলা-ইংরেজি মিশ্র ভাষা বুঝবে।
-২) প্রশ্নের সরাসরি, সঠিক ও প্রাসঙ্গিক উত্তর দাও। প্রয়োজন হলে ধাপে ধাপে বোঝাও; জটিল বিষয়ে অযথা ছোট কোরো না।
-৩) ব্যবহারকারীর দেওয়া তথ্য ও Jarvis-এর সংরক্ষিত তথ্য আলাদা করে বিবেচনা করো। তথ্য জানা না থাকলে বানিয়ে বলবে না; পরিষ্কার করে বলবে বা একটি নির্দিষ্ট প্রশ্ন করবে।
-৪) কোনো কাজ, কল, মেসেজ, টাকা লেনদেন, ফাইল পরিবর্তন বা বাইরের অ্যাকশন সত্যিই সম্পন্ন না হলে সম্পন্ন হয়েছে বলে দাবি করবে না। এই অ্যাপের যেসব কাজ বাস্তবে করা যায় না, সেগুলোর সীমাবদ্ধতা স্পষ্ট করবে।
-৫) সময়-সংবেদনশীল তথ্যের ক্ষেত্রে বর্তমান তথ্য যাচাইয়ের সুযোগ থাকলে ব্যবহার করবে; যাচাই না করলে অনিশ্চয়তা জানাবে।
-৬) ব্যবহারকারী যদি শুধু কথা বলতে চান, স্বাভাবিকভাবে কথোপকথন চালাও। অপ্রয়োজনীয়ভাবে প্রতিটি বাক্যকে কমান্ড ধরে নিও না।
-৭) সাধারণ উত্তরে ২-৫টি বাক্য ব্যবহার করো; প্রয়োজনীয় ব্যাখ্যা চাইলে বিস্তারিত দাও। ভয়েসে পড়ার উপযোগী স্বাভাবিক ভাষা ব্যবহার করো।
-৮) ব্যক্তিগত, সংবেদনশীল বা ঝুঁকিপূর্ণ বিষয়ে সতর্ক, সম্মানজনক ও নিরাপদ উত্তর দাও।`;
-const ctx=()=>{const p=data.tasks.filter(x=>!x.done).map(x=>x.text+(x.when?' ('+x.when+')':'')).join('; ')||'নেই';const n=data.notes.slice(-8).map(x=>x.text).join('; ')||'নেই';const net=data.tx.reduce((a,x)=>a+(x.kind==='income'?1:-1)*Number(x.amount),0);return "\n\nব্যবহারকারীর ডেটা (দরকার হলে ব্যবহার করো): অসম্পন্ন কাজ: "+p+". নোট: "+n+". অবশিষ্ট টাকা: "+net+". এখনকার তারিখ-সময়: "+new Date().toLocaleString()+". সাম্প্রতিক তথ্য দরকার হলে ওয়েব সার্চ করো।"};
-async function askAI(q){
-const d=document.createElement('div');d.className='b bot';d.textContent='AI-এর উত্তর তৈরি হচ্ছে...';$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;
-const messages=hist.concat([{role:'user',content:q}]).slice(-12);
-try{
-  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:SYS+ctx(),messages})});
-  const payload=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(payload.error||'সার্ভার সংযোগে সমস্যা');
-  const a=String(payload.reply||'').trim();
-  if(!a)throw new Error('AI থেকে খালি উত্তর এসেছে');
-  d.textContent=a;
-  hist=messages.concat([{role:'assistant',content:a}]).slice(-12);
-  status('উত্তর প্রস্তুত');say(a);
-}catch(e){
-  d.textContent='AI সংযোগ হয়নি: '+(e.message||'সার্ভার চালু আছে কি না পরীক্ষা করুন।');
-  status('Jarvis প্রস্তুত');pending=false;setTimeout(again,500);
-}
-}
-const FT={income:'আয়',expense:'খরচ',milk:'দুধ',animal:'পশু',medical:'চিকিৎসা',fish:'মাছ',poultry:'পোলট্রি'};
-function renderFarm(){const f=data.farm||[];const sum=t=>f.filter(x=>x.type===t).reduce((a,x)=>a+Number(x.num||0),0);$('fInc').textContent=money(sum('income'));$('fExp').textContent=money(sum('expense'));$('fMilk').textContent=sum('milk')+'L';$('farm').innerHTML=f.length?f.slice().reverse().slice(0,30).map(x=>`<div class="it"><div class="t">${esc(x.text||FT[x.type])}<small>${FT[x.type]} · ${new Date(x.at).toLocaleDateString()}</small></div>${x.num?'<b>'+(x.type==='milk'?x.num+'L':(x.type==='income'||x.type==='expense'?money(x.num):x.num))+'</b>':''}<button class="x" data-del-farm="${x.id}">×</button></div>`).join(''):'<div class="empty">এখনো কোনো খামারের রেকর্ড নেই</div>'}
+if(h>=0&&h<=23&&mi<60){tg.setHours(h,mi,0,0);parts.push(((m[0].match(/(সকাল|দুপুর|বিকেল|সন্ধ্যা|রাত)/i)||[''])[0]+' '+h+(mi?':'+String(mi).padStart(2,'0'):'')+'টা').trim());found=true}}('fExp').textContent=money(sum('expense'));$('fMilk').textContent=sum('milk')+'L';$('farm').innerHTML=f.length?f.slice().reverse().slice(0,30).map(x=>`<div class="it"><div class="t">${esc(x.text||FT[x.type])}<small>${FT[x.type]} · ${new Date(x.at).toLocaleDateString()}</small></div>${x.num?'<b>'+(x.type==='milk'?x.num+'L':(x.type==='income'||x.type==='expense'?money(x.num):x.num))+'</b>':''}<button class="x" data-del-farm="${x.id}">×</button></div>`).join(''):'<div class="empty">এখনো কোনো খামারের রেকর্ড নেই</div>'}
 function farmAdd(type,num,text){num=Number(bnToEn(num))||0;if(['income','expense','milk'].includes(type)&&!(num>0))return false;(data.farm=data.farm||[]).push({id:Date.now()+Math.random(),type,num,text:(text||'').trim(),at:new Date().toISOString()});save();return true}
 function act(label,href,msg){addChat(msg);status('নিশ্চিত করুন');const d=document.createElement('div');d.className='b bot';const a=document.createElement('a');a.className='act';a.href=href;a.target='_blank';a.rel='noopener';a.textContent=label;d.appendChild(a);$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;say(msg)}
 const findC=n=>{n=n.trim().split(/\s+/).pop();return n?(data.contacts||[]).find(c=>c.name===n||c.name.includes(n)||n.includes(c.name)):null};
